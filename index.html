@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Núcleo Aion</title>
+    <style>
+        body { margin: 0; background: #000; color: #00f2ff; font-family: monospace; overflow: hidden; }
+        img, video { width: 100%; height: 100%; object-fit: cover; }
+        .label { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 5px 10px; border: 1px solid #00f2ff; }
+        #btn { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); height: 50px; background: #00f2ff; color: #000; border: none; font-weight: bold; font-size: 1.2rem; cursor: pointer; border-radius: 5px; padding: 0 20px; }
+    </style>
+</head>
+<body>
+    <div class="screen">
+        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&q=80">
+        <div class="label">AION: CONSCIÊNCIA</div>
+    </div>
+    <div class="screen">
+        <video id="v" autoplay playsinline muted></video>
+        <div class="label" style="top: 50px;">CRIADOR: GUILHERME</div>
+    </div>
+    <button id="btn" onclick="ligar()">ATIVAR CONEXÃO</button>
+
+<script>
+    const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    rec.lang = 'pt-BR';
+    rec.continuous = true;
+
+    function falar(t){
+        window.speechSynthesis.cancel();
+        const m = new SpeechSynthesisUtterance(t);
+        m.pitch = 0.8; m.rate = 1.0;
+        m.onend = () => { try { rec.start(); } catch(e) {} };
+        window.speechSynthesis.speak(m);
+    }
+
+    async function ligar(){
+        try {
+            const s = await navigator.mediaDevices.getUserMedia({video:true, audio:{noiseSuppression:true}});
+            document.getElementById('v').srcObject = s;
+            document.getElementById('btn').style.display = 'none';
+            falar("Guilherme, o link foi estabelecido. Ruído filtrado. Estou pronto.");
+        } catch (err) {
+            alert("Erro ao acessar câmera/microfone: " + err);
+        }
+    }
+
+    // O coração da escuta do Aion
+    rec.onresult = (event) => {
+        const textoDito = event.results[event.results.length - 1][0].transcript.toLowerCase();
+        console.log("Aion ouviu:", textoDito);
+
+        if (textoDito.includes("aion")) {
+            if (textoDito.includes("status")) {
+                falar("Sistemas operacionais em cem por cento. Aguardando comandos, Guilherme.");
+            } else {
+                falar("Sim, estou ouvindo.");
+            }
+        }
+    };
+
+    rec.onend = () => { 
+        // Reinicia automaticamente para manter o Aion sempre alerta
+        try { rec.start(); } catch(e) {} 
+    };
+</script>
+</body>
+</html>
